@@ -1,3 +1,4 @@
+# Lab 3: RAG with File Search
 import os
 from pathlib import Path
 from dotenv import load_dotenv
