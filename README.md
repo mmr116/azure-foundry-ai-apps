@@ -1,6 +1,6 @@
 # foundry-hello
 
-A step-by-step learning project with **Microsoft Foundry**. It starts with a single call to an AI model and ends with an interactive study-coach chat app that answers questions from your own notes (RAG).
+A step-by-step learning project with **Microsoft Foundry**. It starts with a single call to an AI model, builds an interactive study-coach chat app that answers questions from your own notes (RAG), and then traces and evaluates it.
 
 ## Learning path
 
@@ -12,12 +12,14 @@ Each step is a separate script that runs on its own. Do them in order. Each one 
 | 1 | [`agent.py`](agent.py) | A study-coach agent | Agents, instructions, multi-turn conversations |
 | 2 | [`rag_agent.py`](rag_agent.py) | The coach answers from your PDF | RAG, File Search, vector stores, citations, grounding |
 | 3 | [`chat_coach.py`](chat_coach.py) | An interactive chat app | Set up → loop → clean up, token growth, rate limits |
+| 4 | [`evaluate_coach.py`](evaluate_coach.py) | Measure and trace the coach | Tracing (Application Insights), evaluators, comparing runs |
 
 ```
 Step 0: you ──▶ model                       (ask once, it forgets)
 Step 1: you ──▶ agent ──▶ model             (job description + memory)
 Step 2: you ──▶ agent ──▶ File Search ──▶ your notes ──▶ model   (answers from your notes)
 Step 3: same as step 2, in a chat loop      (keep talking until "exit")
+Step 4: test questions ──▶ agent ──▶ AI judges score each answer   (+ traces of every step)
 ```
 
 ---
@@ -29,7 +31,7 @@ Step 3: same as step 2, in a chat loop      (keep talking until "exit")
 1. Create a **Foundry project**.
 2. Deploy a small chat model, for example `gpt-5.4-mini`:
    - **Deployment type:** Global Standard (pay per token, nothing while idle)
-   - **Tokens per Minute Rate Limit:** at least **50,000 / 100,000** (steps 2–3 use many tokens per call)
+   - **Tokens per Minute Rate Limit:** at least **50,000** (steps 2–3 use many tokens per call)
    - **Guardrails:** DefaultV2 (default content filter)
 3. Copy the **Project endpoint** from the project **Home** page and the **deployment name** from **Models**.
 
@@ -173,6 +175,62 @@ Cleaned up: vector store and uploaded file deleted. Bye!
 
 ---
 
+## Step 4: Tracing and evaluation (`evaluate_coach.py`)
+
+**Goal:** see what the agent does step by step, and measure how good its answers are.
+
+### Part A: tracing (no code)
+
+1. Create an Application Insights resource (and its Log Analytics workspace) in the same resource group:
+   ```bash
+   az monitor log-analytics workspace create -g <resource-group> -n <workspace-name> -l <region>
+   az monitor app-insights component create --app <appinsights-name> -g <resource-group> -l <region> --application-type web --workspace <workspace-name>
+   ```
+2. In the Foundry portal, **Monitor → Connect Application Insights**, select it, auth type **Project Managed Identity**.
+3. Run `chat_coach.py`, wait a few minutes, then open **Agents → Traces**.
+
+Each **trace** is one request; each **span** is one step inside it:
+
+```
+invoke_agent ai103-study-coach      2.1 s
+├── execute_tool file_search        1.0 s   (searching the notes)
+└── chat gpt-5.4-mini               0.7 s   12.7K tokens
+```
+
+About half the time was spent searching, and the input panel shows the exact notes text sent to the model.
+
+### Part B: evaluation
+
+[`test_queries.jsonl`](test_queries.jsonl) holds 10 test questions with expected answers. The script sets up the coach, lets Foundry send every question to it, and has AI judges (evaluators) score each answer:
+
+| Evaluator | Scale | Checks |
+|---|---|---|
+| Relevance | 1–5 | Does the answer address the question? |
+| Coherence | 1–5 | Is it clear and logical? |
+| Groundedness | 1–5 | Is it supported by the retrieved notes? |
+| Task Adherence | pass / fail | Did the agent follow its instructions? |
+
+```bash
+python evaluate_coach.py                                         # uses the default notes PDF
+python evaluate_coach.py <another-notes>.pdf                     # adds a second run to compare
+```
+
+Both runs land in one evaluation (**Evaluations → Study coach evaluation (compare)**), where **Compare runs** shows them side by side.
+
+**My results**
+
+| Evaluator | First notes | Fuller notes |
+|---|---|---|
+| Relevance | 3.70 | 3.80 |
+| Coherence | 3.60 | 3.80 |
+| Groundedness | 4.60 | 5.00 |
+| Task Adherence | 0.80 | 0.90 |
+
+- Groundedness stayed high: the coach never made things up.
+- The "error 429" question failed with the first notes because they didn't cover it. Adding the fuller notes fixed it: a **data gap**, not a model problem.
+- "What is the capital of Japan?" fails relevance even though "Not in your notes." is the intended answer. Generic judges don't know the app's rules; a **custom evaluator** or ground-truth comparison is needed for "should refuse" cases.
+- The comparison's t-test said **Inconclusive**: 10 questions show a direction but can't prove an improvement. Real test sets use 50–200+ questions.
+
 ## Lessons learned
 
 - **Same pattern everywhere:** endpoint → identity → client → call. Agents and RAG add features on top.
@@ -180,6 +238,8 @@ Cleaned up: vector store and uploaded file deleted. Bye!
 - **Identity, not keys:** `DefaultAzureCredential` works locally (`az login`) and in Azure (managed identity) with no code change.
 - **RAG uses many more input tokens** than a plain prompt. In my runs, input was about 26 times the output.
 - **429 = tokens-per-minute limit.** Raise the deployment's TPM limit (it's a speed limit, not a price) and retry with backoff.
+- **Trace before you guess.** A trace shows which step was slow and what text the model actually received.
+- **Evaluate with data.** Change one thing, re-run the same test set, compare against a baseline. Use enough questions for the difference to be significant.
 - **Instructions aren't always enough.** A "quiz me" mode in the instructions was ignored by the small model. Put critical flow (modes, routing) in **code**, and use instructions for tone and rules.
 
 ## Troubleshooting
@@ -191,6 +251,8 @@ Cleaned up: vector store and uploaded file deleted. Bye!
 | `AADSTS50076` / *No subscriptions found* | MFA required: `az login --tenant <tenant-id>` |
 | `429 ... exceeded token rate limit` | Increase **Tokens per Minute Rate Limit** on the deployment (50K+), or wait a minute |
 | `FileNotFoundError` for the PDF | Add your PDF (see *Before you start → step 4*) |
+| `DeprecationWarning: The Evals API is deprecated` | Comes from the OpenAI Python library; the run still executes in Foundry. Check Microsoft's evaluation docs if the calls change. |
+| Application Insights not selectable in Foundry | It doesn't exist yet: create it with the `az monitor` commands in Step 4 |
 | `403` when uploading files | Your account may need *Storage Blob Data Contributor* on the project's storage account |
 
 ## Security and cost
@@ -199,6 +261,7 @@ Cleaned up: vector store and uploaded file deleted. Bye!
 - A Global Standard deployment costs nothing while idle; you pay per token. All four steps together cost a few cents.
 - File Search adds a small storage charge. The scripts delete the vector store and file when they finish.
 - Watch usage in the Foundry portal under **Monitor → Cost** (data can lag up to 24 hours).
+- Tracing stores data in Application Insights, billed by data volume. A few test runs produce very little. An evaluation run costs about 10 agent calls plus the judge calls.
 - To remove everything, delete the Azure **resource group** that holds the Foundry resource.
 
 ## Next steps
@@ -207,6 +270,8 @@ Cleaned up: vector store and uploaded file deleted. Bye!
 - [x] Create an agent with instructions and a multi-turn conversation
 - [x] Add RAG with File Search
 - [x] Interactive chat loop
-- [ ] Tracing with Application Insights
+- [x] Tracing with Application Insights
+- [x] Evaluations (relevance, coherence, groundedness, task adherence)
+- [ ] Guardrails, prompt shields and red teaming
+- [ ] Agent tools (function calling, Code Interpreter) and multi-agent
 - [ ] Full RAG with Azure AI Search (chunking, vector and hybrid search)
-- [ ] Evaluations (groundedness, relevance)
