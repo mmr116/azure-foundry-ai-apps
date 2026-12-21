@@ -1,0 +1,10 @@
+{"query": "What is the difference between Global Standard and Provisioned deployments?", "ground_truth": "Global Standard is pay per token and costs nothing when idle; Provisioned (PTU) reserves capacity and bills hourly."}
+{"query": "What does DefaultAzureCredential do?", "ground_truth": "It tries several sign-in methods in order: az login on the laptop, a managed identity in Azure, with no code change."}
+{"query": "What value does model= take in responses.create?", "ground_truth": "The deployment name, not the catalog model name."}
+{"query": "What is the difference between a Foundry resource and a Foundry project?", "ground_truth": "The resource is the AI account holding deployments, billing and keys; the project is a workspace for agents, data, evaluations and traces."}
+{"query": "Which endpoint does my code use, and why?", "ground_truth": "The project endpoint, because it is the main door to everything in the project."}
+{"query": "What does error 429 mean and how do I fix it?", "ground_truth": "The tokens-per-minute rate limit was exceeded; raise the TPM limit and retry with backoff."}
+{"query": "Why should .env be listed in .gitignore?", "ground_truth": "So settings and secrets never go to GitHub."}
+{"query": "What does the DefaultV2 guardrail do?", "ground_truth": "It is the built-in content safety filter applied to the deployment."}
+{"query": "How did I fix 'No module named dotenv'?", "ground_truth": "By activating the virtual environment with source .venv/Scripts/activate."}
+{"query": "What is the capital of Japan?", "ground_truth": "Not in your notes."}
