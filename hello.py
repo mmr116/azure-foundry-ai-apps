@@ -1,3 +1,4 @@
+# Lab 1: Hello world - one call to the model
 import os
 from dotenv import load_dotenv
 from azure.identity import DefaultAzureCredential
