@@ -1,3 +1,4 @@
+# Lab 4: Interactive chat loop
 import os
 import time
 from pathlib import Path
