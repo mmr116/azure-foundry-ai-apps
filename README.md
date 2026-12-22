@@ -1,25 +1,25 @@
-# foundry-hello
+# azure-foundry-ai-apps
 
 A step-by-step learning project with **Microsoft Foundry**. It starts with a single call to an AI model, builds an interactive study-coach chat app that answers questions from your own notes (RAG), and then traces and evaluates it.
 
 ## Learning path
 
-Each step is a separate script that runs on its own. Do them in order. Each one adds **one** new idea to the previous step.
+Each lab is a separate script that runs on its own, numbered in order. Each one adds **one** new idea to the previous lab.
 
-| Step | File | You build | New concepts |
+| Lab | File | You build | New concepts |
 |---|---|---|---|
-| 0 | [`hello.py`](hello.py) | One question to a model | Project endpoint, Entra ID sign-in, Responses API |
-| 1 | [`agent.py`](agent.py) | A study-coach agent | Agents, instructions, multi-turn conversations |
-| 2 | [`rag_agent.py`](rag_agent.py) | The coach answers from your PDF | RAG, File Search, vector stores, citations, grounding |
-| 3 | [`chat_coach.py`](chat_coach.py) | An interactive chat app | Set up → loop → clean up, token growth, rate limits |
-| 4 | [`evaluate_coach.py`](evaluate_coach.py) | Measure and trace the coach | Tracing (Application Insights), evaluators, comparing runs |
+| 1 | [`lab01_hello.py`](lab01_hello.py) | One question to a model | Project endpoint, Entra ID sign-in, Responses API |
+| 2 | [`lab02_agent.py`](lab02_agent.py) | A study-coach agent | Agents, instructions, multi-turn conversations |
+| 3 | [`lab03_rag_agent.py`](lab03_rag_agent.py) | The coach answers from your PDF | RAG, File Search, vector stores, citations, grounding |
+| 4 | [`lab04_chat_coach.py`](lab04_chat_coach.py) | An interactive chat app | Set up → loop → clean up, token growth, rate limits |
+| 5 | [`lab05_evaluate_coach.py`](lab05_evaluate_coach.py) | Measure and trace the coach | Tracing (Application Insights), evaluators, comparing runs |
 
 ```
-Step 0: you ──▶ model                       (ask once, it forgets)
-Step 1: you ──▶ agent ──▶ model             (job description + memory)
-Step 2: you ──▶ agent ──▶ File Search ──▶ your notes ──▶ model   (answers from your notes)
-Step 3: same as step 2, in a chat loop      (keep talking until "exit")
-Step 4: test questions ──▶ agent ──▶ AI judges score each answer   (+ traces of every step)
+Lab 1: you ──▶ model                        (ask once, it forgets)
+Lab 2: you ──▶ agent ──▶ model              (job description + memory)
+Lab 3: you ──▶ agent ──▶ File Search ──▶ your notes ──▶ model   (answers from your notes)
+Lab 4: same as Lab 3, in a chat loop        (keep talking until "exit")
+Lab 5: test questions ──▶ agent ──▶ AI judges score each answer   (+ traces of every step)
 ```
 
 ---
@@ -31,7 +31,7 @@ Step 4: test questions ──▶ agent ──▶ AI judges score each answer   (
 1. Create a **Foundry project**.
 2. Deploy a small chat model, for example `gpt-5.4-mini`:
    - **Deployment type:** Global Standard (pay per token, nothing while idle)
-   - **Tokens per Minute Rate Limit:** at least **50,000** (steps 2–3 use many tokens per call)
+   - **Tokens per Minute Rate Limit:** at least **50,000** (labs 3–5 use many tokens per call)
    - **Guardrails:** DefaultV2 (default content filter)
 3. Copy the **Project endpoint** from the project **Home** page and the **deployment name** from **Models**.
 
@@ -42,8 +42,8 @@ Your account needs access to the project (the *Foundry User* role, previously *A
 Requires Python 3.10+, the Azure CLI and Git.
 
 ```bash
-git clone https://github.com/mmr116/foundry-hello.git
-cd foundry-hello
+git clone https://github.com/mmr116/azure-foundry-ai-apps.git
+cd azure-foundry-ai-apps
 
 python -m venv .venv
 source .venv/Scripts/activate      # Git Bash on Windows
@@ -63,20 +63,20 @@ MODEL_DEPLOYMENT=<your-deployment-name>
 
 `.env` is listed in `.gitignore`, so it never goes to GitHub.
 
-### 4. For steps 2 and 3: add a PDF of notes
+### 4. For labs 3–5: add a PDF of notes
 
-Put any PDF in the project folder and name it `Foundry-Hello-World-Learning-Notes.pdf`, or change `NOTES_FILE` at the top of `rag_agent.py` and `chat_coach.py`. PDFs are excluded by `.gitignore`.
+Put any PDF in the project folder and name it `Foundry-Hello-World-Learning-Notes.pdf`, or change `NOTES_FILE` at the top of `lab03_rag_agent.py`, `lab04_chat_coach.py` and `lab05_evaluate_coach.py`. PDFs are excluded by `.gitignore`.
 
-> Every time you open a new terminal: `cd foundry-hello && source .venv/Scripts/activate`
+> Every time you open a new terminal: `cd azure-foundry-ai-apps && source .venv/Scripts/activate`
 
 ---
 
-## Step 0: Hello world (`hello.py`)
+## Lab 1: Hello world (`lab01_hello.py`)
 
 **Goal:** call a deployed model from code.
 
 ```bash
-python hello.py
+python lab01_hello.py
 ```
 
 ```
@@ -99,12 +99,12 @@ WHERE (endpoint) → WHO (credential) → CLIENT → CALL (deployment + prompt)
 
 ---
 
-## Step 1: An agent with memory (`agent.py`)
+## Lab 2: An agent with memory (`lab02_agent.py`)
 
 **Goal:** give the model a job description and a conversation that remembers.
 
 ```bash
-python agent.py
+python lab02_agent.py
 ```
 
 ```
@@ -121,12 +121,12 @@ Coach: The project is the workspace; the resource is the infrastructure ...
 
 ---
 
-## Step 2: RAG with File Search (`rag_agent.py`)
+## Lab 3: RAG with File Search (`lab03_rag_agent.py`)
 
 **Goal:** make the coach answer from **your** document instead of general knowledge.
 
 ```bash
-python rag_agent.py
+python lab03_rag_agent.py
 ```
 
 ```
@@ -149,12 +149,12 @@ Cleaned up: vector store and uploaded file deleted.
 
 ---
 
-## Step 3: Interactive chat (`chat_coach.py`)
+## Lab 4: Interactive chat (`lab04_chat_coach.py`)
 
 **Goal:** turn the RAG agent into a real chat app.
 
 ```bash
-python chat_coach.py
+python lab04_chat_coach.py
 ```
 
 ```
@@ -175,7 +175,7 @@ Cleaned up: vector store and uploaded file deleted. Bye!
 
 ---
 
-## Step 4: Tracing and evaluation (`evaluate_coach.py`)
+## Lab 5: Tracing and evaluation (`lab05_evaluate_coach.py`)
 
 **Goal:** see what the agent does step by step, and measure how good its answers are.
 
@@ -187,7 +187,7 @@ Cleaned up: vector store and uploaded file deleted. Bye!
    az monitor app-insights component create --app <appinsights-name> -g <resource-group> -l <region> --application-type web --workspace <workspace-name>
    ```
 2. In the Foundry portal, **Monitor → Connect Application Insights**, select it, auth type **Project Managed Identity**.
-3. Run `chat_coach.py`, wait a few minutes, then open **Agents → Traces**.
+3. Run `lab04_chat_coach.py`, wait a few minutes, then open **Agents → Traces**.
 
 Each **trace** is one request; each **span** is one step inside it:
 
@@ -201,7 +201,7 @@ About half the time was spent searching, and the input panel shows the exact not
 
 ### Part B: evaluation
 
-[`test_queries.jsonl`](test_queries.jsonl) holds 10 test questions with expected answers. The script sets up the coach, lets Foundry send every question to it, and has AI judges (evaluators) score each answer:
+[`lab05_test_queries.jsonl`](lab05_test_queries.jsonl) holds 10 test questions with expected answers. The script sets up the coach, lets Foundry send every question to it, and has AI judges (evaluators) score each answer:
 
 | Evaluator | Scale | Checks |
 |---|---|---|
@@ -211,8 +211,8 @@ About half the time was spent searching, and the input panel shows the exact not
 | Task Adherence | pass / fail | Did the agent follow its instructions? |
 
 ```bash
-python evaluate_coach.py                                         # uses the default notes PDF
-python evaluate_coach.py <another-notes>.pdf                     # adds a second run to compare
+python lab05_evaluate_coach.py                                         # uses the default notes PDF
+python lab05_evaluate_coach.py <another-notes>.pdf                     # adds a second run to compare
 ```
 
 Both runs land in one evaluation (**Evaluations → Study coach evaluation (compare)**), where **Compare runs** shows them side by side.
@@ -252,7 +252,7 @@ Both runs land in one evaluation (**Evaluations → Study coach evaluation (comp
 | `429 ... exceeded token rate limit` | Increase **Tokens per Minute Rate Limit** on the deployment (50K+), or wait a minute |
 | `FileNotFoundError` for the PDF | Add your PDF (see *Before you start → step 4*) |
 | `DeprecationWarning: The Evals API is deprecated` | Comes from the OpenAI Python library; the run still executes in Foundry. Check Microsoft's evaluation docs if the calls change. |
-| Application Insights not selectable in Foundry | It doesn't exist yet: create it with the `az monitor` commands in Step 4 |
+| Application Insights not selectable in Foundry | It doesn't exist yet: create it with the `az monitor` commands in Lab 5 |
 | `403` when uploading files | Your account may need *Storage Blob Data Contributor* on the project's storage account |
 
 ## Security and cost
