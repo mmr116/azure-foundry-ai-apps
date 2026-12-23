@@ -22,7 +22,7 @@ HERE = Path(__file__).parent
 #   python evaluate_coach.py Foundry-Agents-and-RAG-Learning-Notes.pdf
 NOTES_FILE = HERE / (sys.argv[1] if len(sys.argv) > 1 else "Foundry-Hello-World-Learning-Notes.pdf")
 EVAL_NAME = "Study coach evaluation (compare)"
-TEST_FILE = HERE / "test_queries.jsonl"
+TEST_FILE = HERE / "lab05_test_queries.jsonl"
 JUDGE_MODEL = os.environ["MODEL_DEPLOYMENT"]  # the model that scores the answers
 
 # The coach's instructions: change these later and re-run to compare scores
