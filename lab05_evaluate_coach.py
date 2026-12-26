@@ -19,7 +19,7 @@ load_dotenv()
 AGENT_NAME = "ai103-study-coach"
 HERE = Path(__file__).parent
 # Which notes PDF the coach searches. Pass another file name to compare:
-#   python evaluate_coach.py Foundry-Agents-and-RAG-Learning-Notes.pdf
+#   python lab05_evaluate_coach.py Foundry-Agents-and-RAG-Learning-Notes.pdf
 NOTES_FILE = HERE / (sys.argv[1] if len(sys.argv) > 1 else "Foundry-Hello-World-Learning-Notes.pdf")
 EVAL_NAME = "Study coach evaluation (compare)"
 TEST_FILE = HERE / "lab05_test_queries.jsonl"
